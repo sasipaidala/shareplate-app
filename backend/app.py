@@ -11,7 +11,17 @@ from pathlib import Path
 import click
 from flask import Flask, Response, abort, g, jsonify, request, send_from_directory
 from models import Access, Base, Donation, User
-from sqlalchemy import and_, create_engine, delete, event, or_, select, text, update
+from sqlalchemy import (
+    and_,
+    create_engine,
+    delete,
+    event,
+    func,
+    or_,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from verification import assess
@@ -40,6 +50,7 @@ if engine.dialect.name == "sqlite":
 origin = os.getenv("PORTFOLIO_ORIGIN", "")
 if origin and not re.fullmatch(r"https://[a-zA-Z0-9.-]+", origin):
     raise RuntimeError("One exact HTTPS portfolio origin required")
+dummy_hash = generate_password_hash(secrets.token_urlsafe(32))
 roles = ("donor", "receiver", "volunteer")
 
 
@@ -221,6 +232,8 @@ def issue(u):
 @app.post("/api/auth/register")
 def register():
     d = body()
+    if g.db.scalar(select(User.id).where(User.space == "public").offset(1999)):
+        abort(503, "Registration capacity reached.")
     role = field(d, "role")
     if role not in roles:
         abort(400, "Choose a supported role.")
@@ -243,7 +256,11 @@ def login():
         select(User).where(User.email == account(d), User.space == "public")
     )
     pwd = password(d)
-    if not u or not check_password_hash(u.password, pwd) or not u.active:
+    if (
+        not check_password_hash(u.password if u else dummy_hash, pwd)
+        or not u
+        or not u.active
+    ):
         abort(401, "Invalid credentials or account unavailable.")
     return issue(u)
 
@@ -450,6 +467,8 @@ def create():
         .offset(9 if u.space != "public" else 499)
     ):
         abort(429, "Listing limit reached.")
+    if (g.db.scalar(select(func.sum(func.length(Donation.photo)))) or 0) > 180_000_000:
+        abort(503, "Photo capacity reached. Contact a coordinator.")
     image, checks = assess(request.files.get("photo"), f)
     d = Donation(
         space=u.space,
