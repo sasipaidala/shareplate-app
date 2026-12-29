@@ -19,7 +19,7 @@ def assess(photo, form):
                 Image.MIME.get(im.format) != photo.mimetype
                 or im.width * im.height > 16_000_000
                 or min(im.size) < 100
-                or im.n_frames != 1
+                or getattr(im, "n_frames", 1) != 1
             ):
                 raise ValueError()
             im.verify()

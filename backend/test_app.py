@@ -236,3 +236,16 @@ def test_headers(client, monkeypatch):
         client.post("/api/demo", headers={"Sec-Fetch-Site": "cross-site"}).status_code
         == 403
     )
+
+
+@pytest.mark.parametrize("kind", ["JPEG", "WEBP"])
+def test_camera_formats(client, kind):
+    buf = io.BytesIO()
+    Image.linear_gradient("L").convert("RGB").save(buf, kind)
+    buf.seek(0)
+    h = headers(client.post("/api/demo"))
+    r = offer(
+        client, h, photo=(buf, "capture." + kind.lower(), "image/" + kind.lower())
+    )
+    assert r.status_code == 201
+    assert r.json["checks"]["width"] == 256
