@@ -42,7 +42,8 @@ function Landing({ go, demo, busy }) {
             </button>
           </div>
           <small>
-            Explore all three roles in a private demo. No signup required.
+            Try all three roles without signing up. Use sample details and
+            photos only.
           </small>
         </div>
         <img
