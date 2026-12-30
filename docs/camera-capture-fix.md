@@ -1,0 +1,7 @@
+# Camera reproduction and fix
+
+At the recovery commit a fixed overlay was mounted inside a transformed, overflow-hidden card. The completed fade animation retained an identity transform and established the fixed containing block. The 321 px card clipped controls. At 1366 by 730 the shutter was at y 723.5–803.5. At 390 by 844 its coordinates fit but hit testing still failed. All four original center checks failed. Raising z-index would leave the clipping ancestor in place.
+
+Camera.jsx portals a native dialog to body. The browser top layer contains a header, minmax(0,1fr) preview and safe-area-aware footer within 100dvh. Contained media can shrink independently. Access starts only on request with rear preference, no audio, device cycling when multiple lenses exist and explicit retry/upload choices. Cleanup stops tracks on capture, replacement, close, pagehide and late resolution. Canvas scales the larger dimension to at most 1440 px and emits JPEG. Use photo passes a File to the same multipart flow as upload.
+
+A browser test caught a Pillow interaction missed by PNG fixtures. JPEG lacks n_frames on this decoder. The validator now defaults that optional property to one and still rejects animated files. Regression coverage includes JPEG and WebP. At 1366 by 730 the new shutter spans y 648–716. Nine local viewport hit tests passed. Production HTTPS capture used simulated devices only. Physical rotation, lens selection and mobile browser chrome remain device checks.

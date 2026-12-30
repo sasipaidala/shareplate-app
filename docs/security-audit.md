@@ -1,0 +1,11 @@
+# Security follow-up
+
+**Owner action required immediately.** Revoke the historic mail app password in the issuing Google account, check recent activity and rotate any reused secrets. It was public before this work. The deployed application does not use it. The old main branch, Git history and local recovery point still contain it. Removing a line cannot revoke credentials. Do not run or distribute an old checkout with those settings. No force push, history rewrite or visibility change was performed.
+
+Removed public authentication lists, client-side password checks, arbitrary role assignment, preset administrator credentials and insecure mail recovery. Werkzeug generates salted password hashes. Random session tokens are stored as SHA-256 digests on the server. Public sessions last eight hours, demo sessions one hour and single-use recovery codes ten minutes. No silent refresh. Reset or suspension revokes sessions. The coordinator must verify the requester outside the app. Emails are syntactically checked only.
+
+React renders submitted text without HTML injection. SQLAlchemy binds user values. No credentialed cross-origin API or ambient auth cookies. Cross-site browser mutations are refused. Default framing is denied. Production uses HSTS, self-only scripts, restricted permissions, nosniff and no referrer. Server errors omit exception details and secrets. Never log tokens, request bodies or database URLs. Bearer tokens remain sensitive to same-origin script compromise.
+
+Image constraints and normalization are detailed in food-verification.md. Request limit 6 MiB and 18 multipart parts. Photos require an authorized listing and use no-store. Per-process write quotas per remote address and endpoint are six per minute for registration, login, recovery and demo creation, otherwise 45. The hosting proxy can group clients. This is a small-service safeguard. Before wider use, add a trusted distributed limiter and monitor storage, pending approvals and abuse.
+
+npm audit fell from 15 findings to zero in the checked lockfile. pip-audit reported Pillow 13.0.0 CVE-2026-137940 without a listed fixed version. The affected ImageMath operations are unused and TIFF is excluded. Recheck and upgrade when fixed. No independent penetration test or guarantee of security.

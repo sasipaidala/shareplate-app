@@ -1,0 +1,5 @@
+# Photo quality and handling review
+
+The original random client score was removed. Flask checks declared MIME against Pillow decoding for JPEG, PNG and WebP. One frame, 5 MiB maximum, at least 100 px on each side and at most 16 megapixels. Decode, thumbnail up to 960 px, correct orientation, convert to RGB, discard metadata and encode a JPEG up to 350,000 bytes. Store output dimensions, luminance mean and standard deviation, source SHA-256, storage and a review message with the record. The original is discarded.
+
+An average outside 24–238 or standard deviation below 9 triggers a retake. These are image legibility heuristics. A non-food test pattern can pass. There is no object detection, OpenCV, ML, spoilage detection or safety certification. Known storage and packaging confirmation are required. Preparation and pickup bounds of one day each constrain scheduling only. The NGO must acknowledge review. Require human checks of condition, handling, allergens, packaging and applicable local rules. Reject uncertainty. See [public handling guidance](https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety).

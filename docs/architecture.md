@@ -1,0 +1,9 @@
+# Architecture and data lifecycle
+
+The root container builds static React assets with Vite. One non-root Gunicorn process with three threads serves the UI and Flask /api routes. No cross-origin API URL or client secrets. Requests use a 25 second timeout and explicit error handling. Authorization uses a bearer token in tab storage with a memory fallback. Dashboards cancel superseded reads, poll every minute when visible and fetch photos only for expanded offers.
+
+SQLAlchemy uses one session per request and a connection pool with pre-ping. sp_users stores roles, approval, suspension and workspace. sp_access stores digests, foreign keys, purpose and expiry. sp_donations stores donor, NGO and volunteer references, batch and handling information, a normalized JPEG, structured photo checks and up to 50 events. Foreign keys, role, status and quantity constraints, unique email and donor/client keys, owner indexes and a workspace/status/deadline index support access checks. Binary photos are deferred. The UI currently searches the newest 200 accessible offers. Listings are sorted with exact area matches first.
+
+A new demo creates three role identities under one unpredictable workspace ID. Switching roles changes the session subject within that workspace. Expired session cleanup runs on new demo creation and reclaims up to 40 inactive demo workspaces per call. Nothing sends external notifications. Public accounts use a different scope. All listing, update and image queries check visibility. Conditional database writes check prior status, pickup value and applicable deadlines. Conflicting updates require refresh.
+
+The canonical repository previously used process memory. A new empty database received additive create_all initialization. No legacy records, credentials or D drive data were imported. Future changes to existing columns need reviewed migrations, backups and a tested restore.
