@@ -48,8 +48,12 @@ if engine.dialect.name == "sqlite":
 
 
 origin = os.getenv("PORTFOLIO_ORIGIN", "")
-if origin and not re.fullmatch(r"https://[a-zA-Z0-9.-]+", origin):
-    raise RuntimeError("One exact HTTPS portfolio origin required")
+if (
+    origin
+    and origin != "http://127.0.0.1:3000"
+    and not re.fullmatch(r"https://[a-zA-Z0-9.-]+", origin)
+):
+    raise RuntimeError("Use the exact development origin or one HTTPS portfolio origin")
 dummy_hash = generate_password_hash(secrets.token_urlsafe(32))
 roles = ("donor", "receiver", "volunteer")
 
@@ -101,6 +105,18 @@ hits = OrderedDict()
 
 @app.before_request
 def prepare():
+    if request.headers.get("X-SharePlate-Mode") == "demo" and request.endpoint not in {
+        "demo",
+        "switch",
+        "me",
+        "logout",
+        "listings",
+        "photo",
+        "create",
+        "move",
+        "health",
+    }:
+        abort(403)
     if request.path.startswith("/api/") and request.method not in (
         "GET",
         "OPTIONS",
@@ -164,6 +180,14 @@ def headers(res):
 @app.get("/")
 @app.get("/embed")
 def home():
+    if request.path == "/embed" and origin:
+        html = (root.parent / "frontend/dist/index.html").read_text(encoding="utf8")
+        return Response(
+            html.replace(
+                "</head>", f'<meta name="portfolio-parent" content="{origin}"></head>'
+            ),
+            mimetype="text/html",
+        )
     return send_from_directory(root.parent / "frontend/dist", "index.html")
 
 
@@ -192,6 +216,11 @@ def auth(*permitted):
                 abort(401, "Please sign in again.")
             g.user = g.db.get(User, key.uid)
             g.key = key
+            if (
+                request.headers.get("X-SharePlate-Mode") == "demo"
+                and g.user.space == "public"
+            ):
+                abort(403)
             if not g.user.active:
                 abort(401, "Account suspended.")
             if permitted and g.user.role not in permitted:

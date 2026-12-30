@@ -18,7 +18,7 @@ export function remember(value) {
 }
 export const signedIn = () => !!token;
 export async function api(path, data, method = data ? "POST" : "GET", signal) {
-  const headers = {};
+  const headers = embedded ? { "X-SharePlate-Mode": "demo" } : {};
   if (token) headers.Authorization = "Bearer " + token;
   const form = data instanceof FormData;
   if (data && !form) headers["Content-Type"] = "application/json";
@@ -45,6 +45,14 @@ export async function api(path, data, method = data ? "POST" : "GET", signal) {
         window.dispatchEvent(new Event("session-ended"));
       }
       throw Error(result.error || "Request unsuccessful.");
+    }
+    if (
+      embedded &&
+      (path === "auth/me" || path === "demo" || path === "demo/switch") &&
+      (result.user ?? result).demo !== true
+    ) {
+      remember("");
+      throw Error("Only a private demo is available here.");
     }
     return result;
   } catch (e) {

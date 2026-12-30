@@ -222,6 +222,25 @@ def test_demo(client):
     assert r.status_code == 429
 
 
+def test_embedded_scope(client):
+    mode = {"X-SharePlate-Mode": "demo"}
+    for key in accounts(client).values():
+        for route in ("auth/me", "users", "donations"):
+            assert client.get("/api/" + route, headers=key | mode).status_code == 403
+    for route in ("login", "register", "reset-password"):
+        assert client.post("/api/auth/" + route, headers=mode).status_code == 403
+    demo = headers(client.post("/api/demo", headers=mode)) | mode
+    assert client.get("/api/auth/me", headers=demo).json["demo"]
+    assert client.get("/api/users", headers=demo).status_code == 403
+    assert (
+        client.post(
+            "/api/demo/switch", headers=demo, json={"role": "admin"}
+        ).status_code
+        == 403
+    )
+    assert offer(client, demo).status_code == 201
+
+
 def test_headers(client, monkeypatch):
     assert client.get("/").headers["X-Frame-Options"] == "DENY"
     assert client.get("/embed").headers["X-Frame-Options"] == "DENY"

@@ -231,6 +231,17 @@ export default function App() {
     [message, notify] = useState(""),
     [busy, wait] = useState(false),
     [created, highlight] = useState(null);
+  useEffect(() => {
+    if (!embedded || page === "loading" || window.parent === window) return;
+    const parent = document.querySelector(
+      'meta[name="portfolio-parent"]',
+    )?.content;
+    if (parent)
+      window.parent.postMessage(
+        { type: "shareplate.demo", version: 1, status: "ready" },
+        parent,
+      );
+  }, [page]);
   function go(next) {
     setPage(next);
     notify("");
@@ -242,7 +253,11 @@ export default function App() {
     const end = () => {
       identify(null);
       go("home");
-      notify("Session ended. Please sign in again.");
+      notify(
+        embedded
+          ? "Demo ended. Start a new demo."
+          : "Session ended. Please sign in again.",
+      );
     };
     window.addEventListener("session-ended", end);
     if (signedIn())
